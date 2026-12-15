@@ -1,5 +1,7 @@
 # Plaukts – noliktavas uzskaite ar MCP serveri
 
+**Lapa:** https://plaukts-noliktava.onrender.com (pēc dīkstāves pirmā atvēršana ilgst apmēram minūti)
+
 Preces, to kustība un minimālais atlikums tīmekļa lapā. Claude par atlikumiem atbild caur MCP rīkiem.
 
 - [Tehniskais apraksts](docs/TEHNISKAIS_APRAKSTS.md)

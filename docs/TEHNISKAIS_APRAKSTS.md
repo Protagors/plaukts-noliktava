@@ -117,10 +117,14 @@ Lai pieteiktos, failā `.env` ieraksti `ADMIN_PAROLE`.
 
 ## Izvietošana Render vidē
 
+Publicētā lapa: <https://plaukts-noliktava.onrender.com>. Katra izmaiņa GitHub zarā `main` to atjauno automātiski. Savai kopijai:
+
 1. Ievieto projektu GitHub repozitorijā.
 2. Render panelī izvēlies **New → Blueprint** un norādi repozitoriju. Render nolasa failu `render.yaml`.
 3. Ievadi divas prasītās vērtības: `ADMIN_PAROLE` un `N8N_API_KEY`.
 4. Apstiprini un pagaidi, līdz pakalpojuma stāvoklis ir **Live**.
+
+Ja `N8N_API_KEY` nav ievadīta, lapa rāda vietējos SQLite paraugdatus, nevis n8n datus. Ja nav `ADMIN_PAROLE`, pieteikties nevar.
 
 ## n8n uzstādīšana citā kontā
 
