@@ -117,7 +117,9 @@ Lai pieteiktos, failā `.env` ieraksti `ADMIN_PAROLE`.
 
 ## Izvietošana Render vidē
 
-Publicētā lapa: <https://plaukts-noliktava.onrender.com>. Katra izmaiņa GitHub zarā `main` to atjauno automātiski. Savai kopijai:
+Publicētā lapa: <https://plaukts-noliktava.onrender.com>. Pēc izmaiņām GitHub zarā `main` Render panelī izvēlies **Manual Deploy → Deploy latest commit**. Ja Render kontam pieslēdz GitHub, izmaiņas tiek izvietotas automātiski.
+
+Savai kopijai:
 
 1. Ievieto projektu GitHub repozitorijā.
 2. Render panelī izvēlies **New → Blueprint** un norādi repozitoriju. Render nolasa failu `render.yaml`.
