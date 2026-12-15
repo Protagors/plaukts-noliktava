@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Preces{% endblock %}
+{% block saturs %}
+<div class="virsa rinda"><h1>Preces</h1>{% if lietotajs %}<a class="poga otra" href="{{ url_for('jauna_prece') }}">Pievienot preci</a>{% endif %}</div>
+<form class="filtri" method="get">
+  <label>Meklēt<input type="search" name="q" value="{{ request.args.q or '' }}" placeholder="Nosaukums, kods vai vieta"></label>
+  <label>Kategorija<select name="kategorija"><option value="">Visas</option>{% for k in kategorijas %}<option{% if request.args.kategorija == k %} selected{% endif %}>{{ k }}</option>{% endfor %}</select></label>
+  <label>Atlikums<select name="statuss"><option value="">Jebkāds</option>{% for v, t in [('pasutit','Jāpasūta'),('nav','Nav noliktavā'),('pietiek','Pietiek')] %}<option value="{{ v }}"{% if request.args.statuss == v %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+  <button class="poga" type="submit">Atlasīt</button>
+</form>
+<p class="sikums">Atlasītas {{ preces|length }} no {{ kopa }} precēm. <a href="{{ url_for('preces_csv', **request.args) }}">Lejupielādēt Excel (CSV)</a></p>
+{% if preces %}
+<div class="ritina"><table class="platais">
+  <thead><tr><th>Prece</th><th>Kategorija</th><th>Vieta</th><th class="num">Atlikums</th><th class="num">Minimums</th><th>Stāvoklis</th></tr></thead>
+  <tbody>{% for p in preces %}{% set s = statuss(p) %}<tr>
+    <td><a href="{{ url_for('prece', kods=p.kods) }}">{{ p.nosaukums }}</a><br><small>{{ p.kods }}</small></td>
+    <td>{{ p.kategorija }}</td><td class="nelauzt">{{ p.vieta }}</td>
+    <td class="num{{ '' if s == 'pietiek' else ' slikti' }}">{{ p.atlikums|sk }} {{ p.mervieniba }}</td><td class="num">{{ p.minimums|sk }}</td>
+    <td><span class="birka {{ s }}">{{ STATUSI[s] }}</span></td></tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<p class="zina info">Nekas neatbilst atlasei. <a href="{{ url_for('preces') }}">Rādīt visas preces</a></p>{% endif %}
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Plaukti{% endblock %}
+{% block saturs %}
+<div class="virsa">
+  <h1>{% if trukst %}{{ trukst|length }} no {{ preces|length }} precēm jāpasūta{% else %}Visām {{ preces|length }} precēm atlikums ir pietiekams{% endif %}</h1>
+  <p>Noliktavas plaukti no priekšas. Kastes rāda atlikumu, oranžā līnija rāda minimumu. Atver vietu, lai redzētu preci.</p>
+</div>
+
+<div class="plaukti">
+{% for nosaukums, pl in plaukti.items() %}
+  <section class="plaukts" aria-label="Plaukts {{ nosaukums }}">
+    <h2>{{ nosaukums }}</h2>
+    <div class="rezgis" style="--sekcijas:{{ pl.sekcijas }}">
+    {% for lim in range(pl.limeni, 0, -1) %}{% for sek in range(1, pl.sekcijas + 1) %}
+      {% set saraksts = pl.vietas.get((sek, lim), []) %}
+      {% if saraksts %}{% set p = saraksts[0] %}{% set s = statuss(p) %}
+      <a class="vieta {{ s }}" href="{{ url_for('prece', kods=p.kods) }}" title="{{ p.nosaukums }}"
+         aria-label="{{ p.vieta }}: {{ p.nosaukums }}, {{ p.atlikums|sk }} {{ p.mervieniba }}, minimums {{ p.minimums|sk }}, {{ STATUSI[s]|lower }}">
+        <span class="kastes" style="height:{{ [p.atlikums / ((p.minimums or 1) * 2) * 100, 100]|min|round(1) }}%"></span>
+        <span class="min"></span>
+        <span class="kods">{{ p.kods }}</span>
+        <span class="sk">{{ p.atlikums|sk }} <small>{{ p.mervieniba }}</small></span>
+        {% if saraksts|length > 1 %}<span class="vel">+{{ saraksts|length - 1 }}</span>{% endif %}
+      </a>
+      {% else %}
+      <span class="vieta tuksa"><span class="kods">{{ nosaukums }}-{{ sek }}-{{ lim }}</span></span>
+      {% endif %}
+    {% endfor %}{% endfor %}
+    </div>
+  </section>
+{% endfor %}
+</div>
+<ul class="legenda">
+  <li><i class="l-pietiek"></i>Pietiek</li><li><i class="l-zem"></i>Zem minimuma</li><li><i class="l-min"></i>Minimālais atlikums</li><li><i class="l-tuksa"></i>Brīva vieta</li>
+</ul>
+
+<div class="divas">
+  <section>
+    <h2>Jāpasūta</h2>
+    {% if trukst %}
+    <div class="ritina"><table>
+      <thead><tr><th>Prece</th><th class="num">Atlikums</th><th class="num">Minimums</th><th class="num">Pasūtīt</th></tr></thead>
+      <tbody>{% for p in trukst %}<tr>
+        <td><a href="{{ url_for('prece', kods=p.kods) }}">{{ p.nosaukums }}</a><br><small><span class="nelauzt">{{ p.kods }}</span>, <span class="nelauzt">vieta {{ p.vieta }}</span></small></td>
+        <td class="num slikti">{{ p.atlikums|sk }}</td><td class="num">{{ p.minimums|sk }}</td><td class="num"><b>{{ pasutit(p)|sk }}</b> {{ p.mervieniba }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    <p class="sikums">Ieteicamais pasūtījums papildina krājumu līdz divkāršam minimumam.</p>
+    {% else %}<p>Neviena prece nav zem minimuma.</p>{% endif %}
+  </section>
+  <section>
+    <h2>Pēdējā kustība</h2>
+    <ul class="zurnals">
+    {% for k in kustiba %}<li><span class="izm {{ 'plus' if k.izmaina > 0 else 'minus' }}">{{ k.izmaina|izm }}</span>
+      <span><a href="{{ url_for('prece', kods=k.preces_kods) }}">{{ nosaukumi.get(k.preces_kods, k.preces_kods) }}</a><br><small>{{ VEIDI[k.veids] }}, {{ k.laiks|laiks }}</small></span></li>
+    {% else %}<li>Kustības vēl nav.</li>{% endfor %}
+    </ul>
+    <p><a href="{{ url_for('kustiba') }}">Visa kustība</a></p>
+  </section>
+</div>
+{% endblock %}

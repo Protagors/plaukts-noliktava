@@ -1,0 +1,25 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: plaukts-noliktava
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:app --workers 1 --threads 8 --timeout 60
+    healthCheckPath: /veseliba
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: SECRET_KEY
+        generateValue: true
+      - key: N8N_API_URL
+        value: https://zenons.app.n8n.cloud/webhook/noliktava-api
+      - key: MCP_ADRESE
+        value: https://zenons.app.n8n.cloud/mcp/noliktava
+      - key: ADMIN_LIETOTAJS
+        value: noliktava
+      - key: ADMIN_PAROLE
+        sync: false
+      - key: N8N_API_KEY
+        sync: false

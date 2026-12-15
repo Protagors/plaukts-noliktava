@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Pieteikties{% endblock %}
+{% block saturs %}
+<div class="virsa"><h1>Pieteikties</h1><p>Atlikumus redz visi. Konts vajadzīgs, lai reģistrētu kustību un labotu preces.</p></div>
+{% if kluda %}<p class="zina kluda" role="alert">{{ kluda }}</p>{% endif %}
+<form class="forma" method="post">
+  <input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="uz" value="{{ uz }}">
+  <label>Lietotājvārds<input name="lietotajs" required autocomplete="username" autocapitalize="none"></label>
+  <label>Parole<input type="password" name="parole" required autocomplete="current-password"></label>
+  <button class="poga" type="submit">Pieteikties</button>
+</form>
+{% endblock %}

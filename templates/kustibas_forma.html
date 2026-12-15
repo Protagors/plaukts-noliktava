@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Reģistrēt kustību{% endblock %}
+{% block saturs %}
+<div class="virsa"><h1>Reģistrēt kustību</h1></div>
+{% if kluda %}<p class="zina kluda" role="alert">{{ kluda }}</p>{% endif %}
+<form class="forma" method="post" id="kustibas-forma">
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+  <fieldset><legend>Veids</legend><div class="veidi">
+    {% for v, t in VEIDI.items() %}<label><input type="radio" name="veids" value="{{ v }}" required{% if (f.veids or 'izsniegsana') == v %} checked{% endif %}><span>{{ t }}</span></label>{% endfor %}
+  </div></fieldset>
+  <label>Prece<select name="kods" required><option value="">Izvēlies preci</option>
+    {% for p in preces %}<option value="{{ p.kods }}" data-atlikums="{{ p.atlikums }}" data-minimums="{{ p.minimums }}" data-mervieniba="{{ p.mervieniba }}"{% if f.kods == p.kods %} selected{% endif %}>{{ p.nosaukums }} ({{ p.kods }})</option>{% endfor %}</select></label>
+  <label><span id="daudzuma-nosaukums">Daudzums</span><input name="daudzums" inputmode="decimal" required autocomplete="off" value="{{ f.daudzums or '' }}"></label>
+  <p class="aprekins" id="aprekins" aria-live="polite" hidden></p>
+  <label>Piezīme<input name="piezime" maxlength="200" value="{{ f.piezime or '' }}" placeholder="Pavadzīmes numurs vai objekts"></label>
+  <button class="poga" type="submit">Reģistrēt</button>
+</form>
+{% endblock %}

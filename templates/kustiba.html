@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Kustība{% endblock %}
+{% block saturs %}
+<div class="virsa"><h1>Kustība</h1><p>Katra saņemšana, izsniegšana un inventarizācija, jaunākā vispirms.</p></div>
+<p class="izvele" aria-label="Kustības veids">{% for v, t in [('','Visa')] + (VEIDI.items()|list) %}<a href="{{ url_for('kustiba', veids=v) if v else url_for('kustiba') }}"{% if veids == v %} aria-current="true"{% endif %}>{{ t }}</a>{% endfor %}</p>
+{% set ar_preci = true %}
+{% if ieraksti %}{% include "_ieraksti.html" %}{% else %}<p>Šāda veida kustības vēl nav.</p>{% endif %}
+{% endblock %}

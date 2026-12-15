@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" font-family="system-ui,'Segoe UI',Arial,sans-serif" font-size="16" fill="#15232F" role="img" aria-label="Darbinieks lieto Flask lapu Render vidē, tā sūta datus uz n8n API. Claude lieto MCP serveri n8n. Abi izmanto tās pašas datu tabulas.">
+<defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#15232F"/></marker></defs>
+<rect width="880" height="400" fill="#fff"/>
+<rect x="220" y="44" width="200" height="150" fill="#EEF1F3" stroke="#1B4B8A" stroke-width="2"/><text x="236" y="72" font-weight="700" fill="#1B4B8A">Render</text>
+<rect x="470" y="44" width="390" height="330" fill="#EEF1F3" stroke="#1B4B8A" stroke-width="2"/><text x="486" y="72" font-weight="700" fill="#1B4B8A">n8n</text>
+<g text-anchor="middle">
+<rect x="20" y="96" width="130" height="66" fill="#fff" stroke="#15232F"/><text x="85" y="125" font-weight="700">Darbinieks</text><text x="85" y="147" font-size="14">pārlūks</text>
+<rect x="236" y="96" width="168" height="66" fill="#fff" stroke="#15232F"/><text x="320" y="125" font-weight="700">Flask lapa</text><text x="320" y="147" font-size="14">konts, formas, API</text>
+<rect x="486" y="96" width="160" height="66" fill="#fff" stroke="#15232F"/><text x="566" y="125" font-weight="700">API</text><text x="566" y="147" font-size="14">pārbauda un raksta</text>
+<rect x="20" y="276" width="130" height="66" fill="#fff" stroke="#15232F"/><text x="85" y="305" font-weight="700">Claude</text><text x="85" y="327" font-size="14">saruna</text>
+<rect x="486" y="276" width="160" height="66" fill="#fff" stroke="#15232F"/><text x="566" y="305" font-weight="700">MCP serveris</text><text x="566" y="327" font-size="14">4 rīki, tikai lasa</text>
+<rect x="706" y="140" width="138" height="60" fill="#D9B078" stroke="#B98A4E"/><text x="775" y="176" font-weight="700">Preces</text>
+<rect x="706" y="236" width="138" height="60" fill="#D9B078" stroke="#B98A4E"/><text x="775" y="272" font-weight="700">Kustība</text>
+<text x="318" y="298" font-size="14">MCP protokols</text></g>
+<g stroke="#15232F" stroke-width="2" fill="none" marker-end="url(#b)"><path d="M150 129H234"/><path d="M404 129H484"/><path d="M150 309H484"/><path d="M646 129H676V170H704"/><path d="M676 170V256H704"/></g>
+<g stroke="#1B4B8A" stroke-width="2" stroke-dasharray="7 5" fill="none"><path d="M704 186H690V309H646" marker-end="url(#b)"/><path d="M704 280H690"/></g>
+<path d="M444 137V212" stroke="#51616E"/><text x="460" y="229" font-size="14" text-anchor="end">Slepena atslēga</text>
+</svg>

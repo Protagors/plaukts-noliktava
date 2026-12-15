@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Jautā Claude{% endblock %}
+{% block saturs %}
+<div class="virsa"><h1>Jautā Claude par atlikumiem</h1><p>Pievieno šo noliktavu Claude kā savienotāju, un Claude atbildēs pēc tiem pašiem datiem, ko redzi šajā lapā.</p></div>
+<div class="divas">
+<section>
+  <h2>Kā pievienot</h2>
+  <ol class="soli">
+    <li>Nokopē servera adresi:
+      <span class="adrese"><code id="mcp-adrese">{{ mcp_adrese }}</code><button class="poga otra" type="button" data-kopet="#mcp-adrese">Kopēt</button></span></li>
+    <li>Claude atver Customize, tad Connectors, un izvēlies pievienot pielāgotu savienotāju (custom connector).</li>
+    <li>Ievadi nosaukumu „Noliktava”, ielīmē adresi un saglabā. Pieteikšanās nav vajadzīga.</li>
+    <li>Jaunā sarunā ieslēdz savienotāju „Noliktava” un uzdod jautājumu.</li>
+  </ol>
+</section>
+<section>
+  <h2>Ko var jautāt</h2>
+  <dl class="riki">
+    <dt>Cik metru kabeļa 3×1,5 mums ir?</dt><dd><code>meklet_preci</code> atrod atlikumu un vietu plauktā.</dd>
+    <dt>Kas jāpasūta šonedēļ?</dt><dd><code>preces_zem_minimuma</code> sarindo trūkstošo un iesaka daudzumu.</dd>
+    <dt>Cik rozešu izsniedzām pēdējā mēnesī?</dt><dd><code>preces_kustiba</code> saskaita saņemto un izsniegto.</dd>
+    <dt>Kāds ir stāvoklis noliktavā?</dt><dd><code>noliktavas_kopsavilkums</code> apkopo visu pa kategorijām.</dd>
+  </dl>
+  <p class="sikums">Claude datus tikai lasa. Preces un kustību maina tikai šajā lapā.</p>
+</section>
+</div>
+{% endblock %}

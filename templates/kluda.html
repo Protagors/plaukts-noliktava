@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}{{ virsraksts }}{% endblock %}
+{% block saturs %}<div class="virsa"><h1>{{ virsraksts }}</h1><p>{{ teksts }}</p></div><p><a class="poga" href="{{ url_for('preces') }}">Uz preču sarakstu</a></p>{% endblock %}

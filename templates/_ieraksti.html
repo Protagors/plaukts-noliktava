@@ -1,0 +1,8 @@
+<div class="ritina"><table class="platais">
+  <thead><tr><th>Laiks</th>{% if ar_preci %}<th>Prece</th>{% endif %}<th>Veids</th><th class="num">Izmaiņa</th><th class="num">Atlikums pēc</th><th>Piezīme</th>{% if lietotajs %}<th>Reģistrēja</th>{% endif %}</tr></thead>
+  <tbody>{% for k in ieraksti %}<tr>
+    <td class="nelauzt">{{ k.laiks|laiks }}</td>
+    {% if ar_preci %}<td><a href="{{ url_for('prece', kods=k.preces_kods) }}">{{ nosaukumi[k.preces_kods].nosaukums if k.preces_kods in nosaukumi else k.preces_kods }}</a></td>{% endif %}
+    <td>{{ VEIDI[k.veids] }}</td><td class="num izm {{ 'plus' if k.izmaina > 0 else 'minus' }}">{{ k.izmaina|izm }}</td>
+    <td class="num">{{ k.atlikums_pec|sk }}</td><td>{{ k.piezime }}</td>{% if lietotajs %}<td>{{ k.lietotajs }}</td>{% endif %}</tr>{% endfor %}</tbody>
+</table></div>

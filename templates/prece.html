@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ p.nosaukums }}{% endblock %}
+{% block saturs %}{% set s = statuss(p) %}
+<div class="virsa rinda"><div><h1>{{ p.nosaukums }}</h1><p>{{ p.kods }}, {{ p.kategorija|lower }}{% if not p.aktiva %}, arhivēta{% endif %}</p></div>
+{% if lietotajs %}<div class="pogas">{% if p.aktiva %}<a class="poga" href="{{ url_for('jauna_kustiba', kods=p.kods) }}">Reģistrēt kustību</a>{% endif %}<a class="poga otra" href="{{ url_for('labot_preci', kods=p.kods) }}">Labot preci</a></div>{% endif %}</div>
+<dl class="dati">
+  <div><dt>Atlikums</dt><dd class="{{ '' if s == 'pietiek' else 'slikti' }}">{{ p.atlikums|sk }} {{ p.mervieniba }}</dd></div>
+  <div><dt>Minimums</dt><dd>{{ p.minimums|sk }} {{ p.mervieniba }}</dd></div>
+  <div><dt>Vieta plauktā</dt><dd>{{ p.vieta }}</dd></div>
+  <div><dt>Stāvoklis</dt><dd>{{ STATUSI[s] }}</dd></div>
+  {% if s != 'pietiek' %}<div><dt>Ieteicams pasūtīt</dt><dd>{{ pasutit(p)|sk }} {{ p.mervieniba }}</dd></div>{% endif %}
+</dl>
+{% if likne %}
+<section><h2>Atlikums laikā</h2>
+<svg class="likne" viewBox="0 0 {{ likne.platums }} {{ likne.augstums }}" preserveAspectRatio="none" role="img" aria-label="Atlikums kopš {{ likne.no|laiks }}: augstākais {{ likne.maks|sk }}, pašlaik {{ p.atlikums|sk }}, minimums {{ p.minimums|sk }}">
+  <polygon points="0,{{ likne.augstums }} {{ likne.punkti }} {{ likne.platums }},{{ likne.augstums }}"/>
+  <polyline points="{{ likne.punkti }}"/>
+  <line x1="0" x2="{{ likne.platums }}" y1="{{ likne.min_y }}" y2="{{ likne.min_y }}"/>
+</svg>
+<p class="likne-asis"><span>{{ likne.no|laiks }}</span><span><i class="l-min"></i>minimums {{ p.minimums|sk }}</span><span>šodien</span></p></section>
+{% endif %}
+<section><h2>Kustība</h2>
+{% if ieraksti %}{% include "_ieraksti.html" %}{% else %}<p>Šai precei kustības vēl nav.{% if lietotajs %} <a href="{{ url_for('jauna_kustiba', kods=p.kods, veids='sanemsana') }}">Reģistrēt pirmo saņemšanu</a>{% endif %}</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,241 @@
+{
+  "id": "noliktava-paraugdati",
+  "name": "Noliktava – paraugdati",
+  "nodes": [
+    {
+      "id": "6243c511-b1a9-400b-841d-8110fed3fc3e",
+      "name": "Palaist ar roku",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        100,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "d15c8357-1973-4323-b84b-d28288283662",
+      "name": "Iztīrīt kustību",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        300,
+        300
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "clear",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Noliktava_kustiba"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "c017fa58-1024-4300-9db5-9c39877fbc91",
+      "name": "Iztīrīt preces",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        500,
+        300
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "clear",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Noliktava_preces"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "e248f780-745f-4c13-b18e-2adf14965397",
+      "name": "Sagatavot paraugdatus",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const PRECES = 'KAB-015|Instalācijas kabelis 3×1,5|Kabeļi|m|A-1-1|200;KAB-025|Instalācijas kabelis 3×2,5|Kabeļi|m|A-2-1|200;KAB-060|Zemes kabelis 5×6|Kabeļi|m|A-3-1|100;KAB-UTP|Datu kabelis Cat6|Kabeļi|m|A-4-1|150;ROZ-001|Rozete ar zemējumu, balta|Rozetes un slēdži|gab.|A-1-2|40;ROZ-002|Dubultrozete, balta|Rozetes un slēdži|gab.|A-2-2|30;SLE-001|Vienpola slēdzis|Rozetes un slēdži|gab.|A-3-2|30;SLE-002|Pārslēgs kāpņu telpai|Rozetes un slēdži|gab.|A-4-2|20;KAR-001|Montāžas kārba 68 mm|Montāžas materiāli|gab.|A-1-3|100;KAR-002|Nozarkārba IP65|Montāžas materiāli|gab.|A-2-3|40;LED-009|LED spuldze 9 W, E27|Apgaismojums|gab.|B-1-2|60;LED-036|LED panelis 36 W|Apgaismojums|gab.|B-2-1|15;LED-050|LED prožektors 50 W|Apgaismojums|gab.|B-3-1|10;AVA-001|Avārijas gaismeklis|Apgaismojums|gab.|B-4-1|8;AUT-B16|Automātslēdzis B16|Sadale un aizsardzība|gab.|B-1-3|40;AUT-C25|Automātslēdzis C25|Sadale un aizsardzība|gab.|B-2-3|20;NOP-030|Noplūdes aizsargs 30 mA|Sadale un aizsardzība|gab.|B-3-3|12;SAD-012|Sadales skapis, 12 moduļi|Sadale un aizsardzība|gab.|B-4-2|6;GOF-020|Gofrēta caurule 20 mm|Montāžas materiāli|m|C-1-1|300;KAN-040|Kabeļu kanāls 40×25|Montāžas materiāli|gab.|C-2-1|30;SKA-100|Kabeļu skavas, 100 gab.|Montāžas materiāli|iepak.|C-1-2|25;SPA-003|Savienojuma spaile 3 vadiem|Montāžas materiāli|gab.|C-2-2|200;LEN-019|Izolācijas lenta, melna|Montāžas materiāli|gab.|C-3-2|30;CIM-00M|Darba cimdi, M izmērs|Darba aizsardzība|pāris|C-1-3|24;BRI-001|Aizsargbrilles|Darba aizsardzība|gab.|C-2-3|12;KIV-001|Aizsargķivere|Darba aizsardzība|gab.|C-3-3|8';\nconst KUSTIBA = 'KAB-015;58+500;40-120;21-160;6-95/KAB-025;55+600;33-180;12-90/KAB-060;50+250;24-60;9-45/KAB-UTP;48+305;30-120;11+305;3-85/ROZ-001;57+120;35-40;14-48;2-14/ROZ-002;57+80;28-22;8-10/SLE-001;57+90;29-30;10-15/SLE-002;57+40;20-12;5-8/KAR-001;56+400;34-130;13-85/KAR-002;52+100;19-38/LED-009;45+200;26-75;7-52/LED-036;44+40;22-18;4-14/LED-050;44+24;16-7/AVA-001;43+12;18-6;1-6/AUT-B16;54+100;31-34;9-12/AUT-C25;54+50;25-14/NOP-030;54+30;27-11;6-9/SAD-012;41+14;15-5/GOF-020;53+1000;36-350;17-200/KAN-040;53+80;23-26/SKA-100;51+60;32-19;8-9/SPA-003;51+1000;30-380;12-260/LEN-019;49+90;21-33;5-41/CIM-00M;47+60;24-20;3-14/BRI-001;47+30;17-9;4=20/KIV-001;47+15;13-4';\nconst atl = {}, kustiba = [];\nlet nr = 1001;\nKUSTIBA.split('/').forEach((rinda, i) => {\n  const dalas = rinda.split(';');\n  const kods = dalas[0];\n  let a = 0;\n  dalas.slice(1).forEach(s => {\n    const m = s.match(/^([0-9]+)([+=-])([0-9.]+)$/);\n    const d = Number(m[3]);\n    const izmaina = m[2] === '+' ? d : m[2] === '-' ? -d : d - a;\n    a += izmaina;\n    const t = new Date(Date.now() - Number(m[1]) * 86400000);\n    t.setUTCHours(6 + i % 9, (i * 7) % 60, 0, 0);\n    const veids = m[2] === '+' ? 'sanemsana' : m[2] === '-' ? 'izsniegsana' : 'inventarizacija';\n    const piezime = veids === 'sanemsana' ? 'Pavadzīme PV-' + (nr++) : veids === 'izsniegsana' ? 'Objekts ' + ['Skolas iela', 'Ostas noliktava', 'Parka māja'][(i + dalas.length) % 3] : 'Skaitīšana plauktā';\n    kustiba.push({ preces_kods: kods, veids, izmaina, atlikums_pec: a, piezime, lietotajs: 'demo', laiks: t.toISOString() });\n  });\n  atl[kods] = a;\n});\nkustiba.sort((x, y) => x.laiks < y.laiks ? -1 : 1);\nconst preces = PRECES.split(';').map(r => { const l = r.split('|'); return { kods: l[0], nosaukums: l[1], kategorija: l[2], mervieniba: l[3], vieta: l[4], minimums: Number(l[5]), atlikums: atl[l[0]], aktiva: true }; });\nreturn [{ json: { preces, kustiba } }];"
+      }
+    },
+    {
+      "id": "7bc8d575-a6b4-4e2a-86d7-89f645e849ef",
+      "name": "Sadalīt preces",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        900,
+        300
+      ],
+      "parameters": {
+        "fieldToSplitOut": "preces",
+        "options": {}
+      }
+    },
+    {
+      "id": "1b2061f8-4b4b-4135-bc19-20b4f6bc7714",
+      "name": "Ievietot preces",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        300
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Noliktava_preces"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": null,
+          "schema": []
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "0ac6e122-fc91-4296-82b8-90ea7081d99a",
+      "name": "Sadalīt kustību",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        900,
+        450
+      ],
+      "parameters": {
+        "fieldToSplitOut": "kustiba",
+        "options": {}
+      }
+    },
+    {
+      "id": "2c3e3229-964d-43da-bd02-23f49943e46a",
+      "name": "Ievietot kustību",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        450
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Noliktava_kustiba"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": null,
+          "schema": []
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "1929b171-d3f2-4202-882f-a8abecc7b77c",
+      "name": "Sticky Note 1929b171",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        272,
+        208
+      ],
+      "parameters": {
+        "content": "Šī darbplūsma IZDZĒŠ visas preces un kustību un ievieto paraugdatus no jauna.",
+        "color": 3,
+        "width": 368,
+        "height": 224
+      }
+    }
+  ],
+  "connections": {
+    "Palaist ar roku": {
+      "main": [
+        [
+          {
+            "node": "Iztīrīt kustību",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Iztīrīt kustību": {
+      "main": [
+        [
+          {
+            "node": "Iztīrīt preces",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Iztīrīt preces": {
+      "main": [
+        [
+          {
+            "node": "Sagatavot paraugdatus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sagatavot paraugdatus": {
+      "main": [
+        [
+          {
+            "node": "Sadalīt preces",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Sadalīt kustību",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sadalīt preces": {
+      "main": [
+        [
+          {
+            "node": "Ievietot preces",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sadalīt kustību": {
+      "main": [
+        [
+          {
+            "node": "Ievietot kustību",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {}
+}

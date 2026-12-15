@@ -1,0 +1,133 @@
+{
+  "id": "noliktava-vaicajumi",
+  "name": "Noliktava – vaicājumi",
+  "nodes": [
+    {
+      "id": "07af92d8-6c3f-44a2-83ef-a19892b2d26a",
+      "name": "Saņemt rīka izsaukumu",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        100,
+        300
+      ],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "riks",
+              "type": "string"
+            },
+            {
+              "name": "vaicajums",
+              "type": "string"
+            },
+            {
+              "name": "dienas",
+              "type": "number"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "1593d3be-881c-4b8e-96ca-3cdeb79ac0ca",
+      "name": "Nolasīt preces",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        300,
+        300
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Noliktava_preces"
+        },
+        "returnAll": true
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "4d9df6a1-fe48-4993-90fb-c0876099fd07",
+      "name": "Nolasīt kustību",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        500,
+        300
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Noliktava_kustiba"
+        },
+        "returnAll": false,
+        "limit": 2000,
+        "orderBy": true,
+        "orderByColumn": "laiks",
+        "orderByDirection": "DESC"
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "1d2ce63e-7f44-4522-9661-a709ca16ec6b",
+      "name": "Sagatavot atbildi",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const ievade = $('Saņemt rīka izsaukumu').first().json;\nconst norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[^\\x00-\\x7F]/g, m => (m === '×' ? 'x' : '')).toLowerCase();\nconst statuss = p => p.atlikums <= 0 ? 'nav noliktavā' : (p.atlikums < p.minimums ? 'zem minimuma' : 'pietiek');\nconst visas = $('Nolasīt preces').all().map(i => i.json).filter(r => r.kods && r.aktiva !== false);\nconst zurnals = $input.all().map(i => i.json).filter(r => r.preces_kods);\nconst iss = p => ({ kods: p.kods, nosaukums: p.nosaukums, kategorija: p.kategorija, vieta: p.vieta, atlikums: p.atlikums, mervieniba: p.mervieniba, minimums: p.minimums, statuss: statuss(p) });\nconst vardi = norm(ievade.vaicajums).split(/[^a-z0-9.,-]+/).filter(Boolean);\nconst satur = teksts => vardi.every(v => teksts.includes(v) || (!/[0-9]/.test(v) && ((v.length > 4 && teksts.includes(v.slice(0, -1))) || (v.length > 6 && teksts.includes(v.slice(0, -2))))));\nconst atrast = () => {\n  const pecNosaukuma = visas.filter(p => satur(norm([p.kods, p.nosaukums, p.vieta].join(' '))));\n  return pecNosaukuma.length ? pecNosaukuma : visas.filter(p => satur(norm([p.kods, p.nosaukums, p.kategorija, p.vieta].join(' '))));\n};\nconst dienas = Math.min(365, Math.max(1, Number(ievade.dienas) || 30));\nconst no = new Date(Date.now() - dienas * 86400000).toISOString();\nconst laiks = new Date().toISOString();\nconst zemMin = visas.filter(p => p.atlikums < p.minimums);\nlet dati;\nif (ievade.riks === 'meklet') {\n  const a = atrast();\n  dati = { vaicajums: ievade.vaicajums, atrasts: a.length, preces: a.slice(0, 50).map(iss) };\n  if (!a.length) dati.piezime = 'Nekas nav atrasts. Pamēģini īsāku vārda daļu vai preces kodu.';\n} else if (ievade.riks === 'zem_minimuma') {\n  dati = { skaits: zemMin.length, preces: zemMin.sort((a, b) => a.atlikums / a.minimums - b.atlikums / b.minimums).map(p => ({ ...iss(p), trukst_lidz_minimumam: p.minimums - p.atlikums, ieteicams_pasutit: 2 * p.minimums - p.atlikums })), piezime: 'Ieteicamais pasūtījums papildina krājumu līdz divkāršam minimumam.' };\n} else if (ievade.riks === 'kustiba') {\n  const a = atrast();\n  const kodi = {};\n  a.forEach(p => { kodi[p.kods] = p; });\n  const z = zurnals.filter(r => kodi[r.preces_kods] && r.laiks >= no);\n  dati = { vaicajums: ievade.vaicajums, periods_dienas: dienas, preces: a.slice(0, 20).map(p => {\n    const r = z.filter(x => x.preces_kods === p.kods);\n    const summa = v => r.filter(x => x.veids === v).reduce((s, x) => s + Math.abs(x.izmaina), 0);\n    return { ...iss(p), sanemts_perioda: summa('sanemsana'), izsniegts_perioda: summa('izsniegsana'), kustibas: r.slice(0, 30).map(x => ({ laiks: x.laiks, veids: x.veids, izmaina: x.izmaina, atlikums_pec: x.atlikums_pec, piezime: x.piezime })) };\n  }) };\n  if (!a.length) dati.piezime = 'Prece nav atrasta. Vispirms izsauc meklet_preci.';\n} else if (ievade.riks === 'kopsavilkums') {\n  const kat = {};\n  visas.forEach(p => { const k = kat[p.kategorija] = kat[p.kategorija] || { kategorija: p.kategorija, precu_skaits: 0, zem_minimuma: 0 }; k.precu_skaits++; if (p.atlikums < p.minimums) k.zem_minimuma++; });\n  const z30 = zurnals.filter(r => r.laiks >= no);\n  dati = { precu_skaits: visas.length, zem_minimuma: zemMin.length, nav_noliktava: visas.filter(p => p.atlikums <= 0).length, periods_dienas: dienas, sanemsanas_perioda: z30.filter(r => r.veids === 'sanemsana').length, izsniegsanas_perioda: z30.filter(r => r.veids === 'izsniegsana').length, kategorijas: Object.values(kat), pedejas_kustibas: zurnals.slice(0, 5).map(x => ({ laiks: x.laiks, kods: x.preces_kods, veids: x.veids, izmaina: x.izmaina, atlikums_pec: x.atlikums_pec })) };\n} else {\n  dati = { kluda: 'Nezināms rīks: ' + ievade.riks };\n}\nreturn [{ json: { dati_uz: laiks, ...dati } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Saņemt rīka izsaukumu": {
+      "main": [
+        [
+          {
+            "node": "Nolasīt preces",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nolasīt preces": {
+      "main": [
+        [
+          {
+            "node": "Nolasīt kustību",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nolasīt kustību": {
+      "main": [
+        [
+          {
+            "node": "Sagatavot atbildi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {}
+}

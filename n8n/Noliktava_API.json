@@ -1,0 +1,985 @@
+{
+  "id": "noliktava-api",
+  "name": "Noliktava – API",
+  "nodes": [
+    {
+      "id": "989734cd-eba5-4115-83f3-1398007667ba",
+      "name": "Saņemt pieprasījumu",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        100,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "noliktava-api",
+        "authentication": "none",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "fae96db8-ddfb-45f1-9fe0-4835eb1aeab1"
+    },
+    {
+      "id": "29908c77-cf9c-4cf5-ae65-3d88a26a46cf",
+      "name": "Aprēķināt atslēgas SHA-256",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        300,
+        300
+      ],
+      "parameters": {
+        "action": "hash",
+        "type": "SHA256",
+        "value": "={{ $json.headers['x-api-key'] || 'nav' }}",
+        "dataPropertyName": "atslegas_hash",
+        "encoding": "hex"
+      }
+    },
+    {
+      "id": "bf955ef3-85a2-4a82-9dc6-7c777667addf",
+      "name": "Vai atslēga ir pareiza?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        500,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.atslegas_hash }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "b3588befbe63cf79d25532a6f36f9c2b40f35cc7526198121b74284d423aef76"
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "052e2d8a-f26b-4206-8d2f-d13fe0f4ccbe",
+      "name": "Izvēlēties darbību",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        700,
+        300
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "dati",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.darbiba }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "dati"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "prece",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.darbiba }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "prece"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "kustiba",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.darbiba }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "kustiba"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "nezināma"
+        }
+      }
+    },
+    {
+      "id": "0c446001-3b60-445c-86a2-227aed61ca0c",
+      "name": "Nolasīt preces",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        900,
+        300
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Noliktava_preces"
+        },
+        "returnAll": true
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "4e531284-c07d-48cc-8347-c5a3d56bccf5",
+      "name": "Nolasīt kustību",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        300
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Noliktava_kustiba"
+        },
+        "returnAll": false,
+        "limit": 1000,
+        "orderBy": true,
+        "orderByColumn": "laiks",
+        "orderByDirection": "DESC"
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "30fc545d-1440-49ac-b206-69a80967e3cd",
+      "name": "Salikt atbildi",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const preces = $('Nolasīt preces').all().map(i => i.json).filter(r => r.kods);\nconst kustiba = $input.all().map(i => i.json).filter(r => r.preces_kods);\nreturn [{ json: { ok: true, preces, kustiba } }];"
+      }
+    },
+    {
+      "id": "dacfdd3a-a4dd-45e3-a9cf-3178f1dde803",
+      "name": "Atbildēt ar datiem",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1500,
+        300
+      ],
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      }
+    },
+    {
+      "id": "78cf925f-f7c0-4b3d-b431-69c1a4ee3626",
+      "name": "Atrast preci pēc koda",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        900,
+        450
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Noliktava_preces"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "kods",
+              "condition": "eq",
+              "keyValue": "={{ String($json.body.dati?.kods || '-').trim().toUpperCase() }}"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "954c9cbf-045f-46d8-a768-a6d0de730f05",
+      "name": "Pārbaudīt preces datus",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        450
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const d = $('Saņemt pieprasījumu').first().json.body.dati || {};\nconst esosa = $input.first().json;\nconst t = v => String(v == null ? '' : v).trim();\nconst p = { kods: t(d.kods).toUpperCase(), nosaukums: t(d.nosaukums), kategorija: t(d.kategorija), mervieniba: t(d.mervieniba), vieta: t(d.vieta).toUpperCase(), minimums: Number(d.minimums), aktiva: d.aktiva !== false, atlikums: esosa.kods ? Number(esosa.atlikums) : 0 };\nconst kluda = teksts => [{ json: { derigs: false, statuss: 422, kluda: teksts } }];\nif (!/^[A-Z0-9-]{3,20}$/.test(p.kods)) return kluda('Kodā lieto 3–20 zīmes: latīņu burtus, ciparus un defisi.');\nif (d.jauna === true && esosa.kods) return kluda('Prece ar kodu ' + p.kods + ' jau ir.');\nif (d.jauna !== true && !esosa.kods) return kluda('Prece ar kodu ' + p.kods + ' nav atrasta.');\nif (p.nosaukums.length < 2 || p.nosaukums.length > 80) return kluda('Nosaukumam jābūt 2–80 zīmes garam.');\nif (!p.kategorija || !p.mervieniba) return kluda('Norādi kategoriju un mērvienību.');\nif (!/^[A-Z]-[1-9]-[1-9]$/.test(p.vieta)) return kluda('Vietu raksti formā A-1-2 (plaukts, sekcija, līmenis).');\nif (!Number.isFinite(p.minimums) || p.minimums < 0) return kluda('Minimums ir skaitlis, sākot no 0.');\nif (!p.aktiva && p.atlikums !== 0) return kluda('Arhivēt var tikai preci, kuras atlikums ir 0.');\nreturn [{ json: { derigs: true, ...p } }];"
+      }
+    },
+    {
+      "id": "95365608-49be-4b1c-b315-2940e01b35d4",
+      "name": "Vai prece ir derīga?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1300,
+        450
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.derigs }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "169b9ecf-e744-41b1-b509-0229bbebdedb",
+      "name": "Saglabāt preci",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1500,
+        450
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Noliktava_preces"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "kods",
+              "condition": "eq",
+              "keyValue": "={{ $json.kods }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "kods": "={{ $json.kods }}",
+            "nosaukums": "={{ $json.nosaukums }}",
+            "kategorija": "={{ $json.kategorija }}",
+            "mervieniba": "={{ $json.mervieniba }}",
+            "vieta": "={{ $json.vieta }}",
+            "minimums": "={{ $json.minimums }}",
+            "atlikums": "={{ $json.atlikums }}",
+            "aktiva": "={{ $json.aktiva }}"
+          },
+          "schema": [
+            {
+              "id": "kods",
+              "displayName": "kods",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nosaukums",
+              "displayName": "nosaukums",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "kategorija",
+              "displayName": "kategorija",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mervieniba",
+              "displayName": "mervieniba",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "vieta",
+              "displayName": "vieta",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "minimums",
+              "displayName": "minimums",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "atlikums",
+              "displayName": "atlikums",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "aktiva",
+              "displayName": "aktiva",
+              "type": "boolean",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "14446bb3-91fa-48e0-aada-32850d8bcb96",
+      "name": "Atbildēt: saglabāts",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1700,
+        450
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, prece: $json }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "fba6c606-ccc7-4b0f-83ad-d5bf0e0754ed",
+      "name": "Atbildēt ar kļūdu",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1500,
+        600
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, kluda: $json.kluda }) }}",
+        "options": {
+          "responseCode": "={{ $json.statuss }}"
+        }
+      }
+    },
+    {
+      "id": "76be6b58-00c5-4963-ba1e-2acc71ca673e",
+      "name": "Atrast kustības preci",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        900,
+        600
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Noliktava_preces"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "kods",
+              "condition": "eq",
+              "keyValue": "={{ String($json.body.dati?.kods || '-').trim().toUpperCase() }}"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "3f46c1d3-ca02-45c9-8bf5-c325388f9a01",
+      "name": "Aprēķināt jauno atlikumu",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        600
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const d = $('Saņemt pieprasījumu').first().json.body.dati || {};\nconst p = $input.first().json;\nconst kluda = teksts => [{ json: { derigs: false, statuss: 422, kluda: teksts } }];\nconst apalot = x => Math.round(x * 1000) / 1000;\nif (!p.kods || p.aktiva === false) return kluda('Prece nav atrasta vai ir arhivēta.');\nconst daudzums = apalot(Number(d.daudzums));\nif (d.daudzums === '' || d.daudzums == null || !Number.isFinite(daudzums) || daudzums < 0 || daudzums > 1000000) return kluda('Norādi daudzumu kā skaitli no 0 līdz 1 000 000.');\nconst pirms = Number(p.atlikums);\nlet izmaina;\nif (d.veids === 'sanemsana') izmaina = daudzums;\nelse if (d.veids === 'izsniegsana') izmaina = -daudzums;\nelse if (d.veids === 'inventarizacija') izmaina = apalot(daudzums - pirms);\nelse return kluda('Nezināms kustības veids.');\nif (d.veids !== 'inventarizacija' && daudzums === 0) return kluda('Daudzumam jābūt lielākam par 0.');\nconst pec = apalot(pirms + izmaina);\nif (pec < 0) return kluda('Nepietiek preces: noliktavā ir ' + pirms + ' ' + p.mervieniba + ', bet prasīts ' + daudzums + '.');\nreturn [{ json: { derigs: true, kods: p.kods, veids: d.veids, izmaina, atlikums_pec: pec, piezime: String(d.piezime || '').trim().slice(0, 200), lietotajs: String(d.lietotajs || '').trim().slice(0, 40), laiks: new Date().toISOString() } }];"
+      }
+    },
+    {
+      "id": "7a1dd240-0ff0-456b-9608-49b70ee97b98",
+      "name": "Vai kustība ir derīga?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1300,
+        600
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.derigs }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "7765f359-eff2-4e4f-b4fe-66cbc17477a3",
+      "name": "Pierakstīt kustību",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1500,
+        600
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Noliktava_kustiba"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "preces_kods": "={{ $json.kods }}",
+            "veids": "={{ $json.veids }}",
+            "izmaina": "={{ $json.izmaina }}",
+            "atlikums_pec": "={{ $json.atlikums_pec }}",
+            "piezime": "={{ $json.piezime }}",
+            "lietotajs": "={{ $json.lietotajs }}",
+            "laiks": "={{ $json.laiks }}"
+          },
+          "schema": [
+            {
+              "id": "preces_kods",
+              "displayName": "preces_kods",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "veids",
+              "displayName": "veids",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "izmaina",
+              "displayName": "izmaina",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "atlikums_pec",
+              "displayName": "atlikums_pec",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "piezime",
+              "displayName": "piezime",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lietotajs",
+              "displayName": "lietotajs",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "laiks",
+              "displayName": "laiks",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "eeb95f34-8b42-45fb-a80b-3d210df75fed",
+      "name": "Atjaunot atlikumu",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1700,
+        600
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Noliktava_preces"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "kods",
+              "condition": "eq",
+              "keyValue": "={{ $('Aprēķināt jauno atlikumu').first().json.kods }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "atlikums": "={{ $('Aprēķināt jauno atlikumu').first().json.atlikums_pec }}"
+          },
+          "schema": [
+            {
+              "id": "atlikums",
+              "displayName": "atlikums",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e347a3a8-12fa-4300-8676-4d79fe49d390",
+      "name": "Atbildēt 400",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        900,
+        750
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"ok\":false,\"kluda\":\"Nezināma darbība. Atļautās: dati, prece, kustiba.\"}",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    },
+    {
+      "id": "03a2a381-e9e5-4f6d-92c1-e3544a1647e5",
+      "name": "Atbildēt 401",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        700,
+        450
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"ok\":false,\"kluda\":\"Nederīga API atslēga.\"}",
+        "options": {
+          "responseCode": 401
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Saņemt pieprasījumu": {
+      "main": [
+        [
+          {
+            "node": "Aprēķināt atslēgas SHA-256",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aprēķināt atslēgas SHA-256": {
+      "main": [
+        [
+          {
+            "node": "Vai atslēga ir pareiza?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vai atslēga ir pareiza?": {
+      "main": [
+        [
+          {
+            "node": "Izvēlēties darbību",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Atbildēt 401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Izvēlēties darbību": {
+      "main": [
+        [
+          {
+            "node": "Nolasīt preces",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Atrast preci pēc koda",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Atrast kustības preci",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Atbildēt 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nolasīt preces": {
+      "main": [
+        [
+          {
+            "node": "Nolasīt kustību",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nolasīt kustību": {
+      "main": [
+        [
+          {
+            "node": "Salikt atbildi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salikt atbildi": {
+      "main": [
+        [
+          {
+            "node": "Atbildēt ar datiem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atrast preci pēc koda": {
+      "main": [
+        [
+          {
+            "node": "Pārbaudīt preces datus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pārbaudīt preces datus": {
+      "main": [
+        [
+          {
+            "node": "Vai prece ir derīga?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vai prece ir derīga?": {
+      "main": [
+        [
+          {
+            "node": "Saglabāt preci",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Atbildēt ar kļūdu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Saglabāt preci": {
+      "main": [
+        [
+          {
+            "node": "Atbildēt: saglabāts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atrast kustības preci": {
+      "main": [
+        [
+          {
+            "node": "Aprēķināt jauno atlikumu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aprēķināt jauno atlikumu": {
+      "main": [
+        [
+          {
+            "node": "Vai kustība ir derīga?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vai kustība ir derīga?": {
+      "main": [
+        [
+          {
+            "node": "Pierakstīt kustību",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Atbildēt ar kļūdu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pierakstīt kustību": {
+      "main": [
+        [
+          {
+            "node": "Atjaunot atlikumu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atjaunot atlikumu": {
+      "main": [
+        [
+          {
+            "node": "Atbildēt: saglabāts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none"
+  },
+  "nodeGroups": [
+    {
+      "id": "36b49e32-f40a-4e78-9fba-ab3774da53b2",
+      "name": "Piekļuves pārbaude",
+      "nodeIds": [
+        "29908c77-cf9c-4cf5-ae65-3d88a26a46cf",
+        "bf955ef3-85a2-4a82-9dc6-7c777667addf",
+        "03a2a381-e9e5-4f6d-92c1-e3544a1647e5"
+      ],
+      "description": "Salīdzina atslēgas SHA-256 ar darbplūsmā ierakstīto vērtību"
+    },
+    {
+      "id": "ef90c276-d661-46b4-82da-d78d1716f761",
+      "name": "Visu datu nolasīšana",
+      "nodeIds": [
+        "0c446001-3b60-445c-86a2-227aed61ca0c",
+        "4e531284-c07d-48cc-8347-c5a3d56bccf5",
+        "30fc545d-1440-49ac-b206-69a80967e3cd",
+        "dacfdd3a-a4dd-45e3-a9cf-3178f1dde803"
+      ]
+    },
+    {
+      "id": "acf1e7c9-f014-4e15-a0ba-f0c3db7bdabf",
+      "name": "Preces saglabāšana",
+      "nodeIds": [
+        "78cf925f-f7c0-4b3d-b431-69c1a4ee3626",
+        "954c9cbf-045f-46d8-a768-a6d0de730f05",
+        "95365608-49be-4b1c-b315-2940e01b35d4",
+        "169b9ecf-e744-41b1-b509-0229bbebdedb"
+      ]
+    },
+    {
+      "id": "99477442-0fb3-43f2-8ae2-33df1111ef96",
+      "name": "Kustības reģistrēšana",
+      "nodeIds": [
+        "76be6b58-00c5-4963-ba1e-2acc71ca673e",
+        "3f46c1d3-ca02-45c9-8bf5-c325388f9a01",
+        "7a1dd240-0ff0-456b-9608-49b70ee97b98",
+        "7765f359-eff2-4e4f-b4fe-66cbc17477a3",
+        "eeb95f34-8b42-45fb-a80b-3d210df75fed"
+      ]
+    }
+  ]
+}
