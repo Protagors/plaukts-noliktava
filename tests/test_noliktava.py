@@ -142,3 +142,11 @@ def test_n8n_kludas_teksts_nonak_lidz_lietotajam():
     with pytest.raises(UzskaitesKluda, match="Nepietiek") as e:
         k.registret_kustibu({})
     assert e.value.statuss == 422
+
+
+def test_kess_atjaunojas_ari_tikko_palaista_serveri(monkeypatch):
+    monkeypatch.setattr("krajums.time.monotonic", lambda: 5.0)
+    s = ViltusSesija(Atbilde(DATI), Atbilde({"ok": True, "prece": {"kods": "A"}}), Atbilde(DATI))
+    k = N8nKrajums("https://n8n.example", "x", sesija=s)
+    k.dati(), k.registret_kustibu({}), k.dati()
+    assert [d for d, _ in s.izsaukumi] == ["dati", "kustiba", "dati"]

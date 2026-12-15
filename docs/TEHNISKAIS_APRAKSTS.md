@@ -110,7 +110,7 @@ python -m venv .venv
 pip install -r requirements-dev.txt
 copy .env.example .env        # macOS un Linux: cp
 python app.py                 # http://127.0.0.1:5000
-python -m pytest              # 37 testi
+python -m pytest              # 38 testi
 ```
 
 Lai pieteiktos, failā `.env` ieraksti `ADMIN_PAROLE`.

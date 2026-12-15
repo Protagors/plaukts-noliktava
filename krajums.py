@@ -94,7 +94,7 @@ class N8nKrajums:
         self.adrese, self.atslega, self.kesa_sekundes = adrese, atslega, kesa_sekundes
         self.sesija = sesija or requests.Session()
         self._slegs = threading.Lock()
-        self._kess, self._kesa_laiks = None, 0.0
+        self._kess, self._kesa_laiks = None, float("-inf")
         self.novecojis = False
 
     def _sutit(self, darbiba, dati=None):
@@ -132,7 +132,7 @@ class N8nKrajums:
             try:
                 return self._sutit(darbiba, dati)["prece"]
             finally:
-                self._kesa_laiks = 0.0
+                self._kesa_laiks = float("-inf")
 
     def saglabat_preci(self, dati):
         return self._mainit("prece", dati)
